@@ -17,13 +17,13 @@ const CaptainSignup = () => {
   const [ vehiclePlate, setVehiclePlate ] = useState('')
   const [ vehicleCapacity, setVehicleCapacity ] = useState('')
   const [ vehicleType, setVehicleType ] = useState('')
+  const [ errorMsg, setErrorMsg ] = useState('')
 
-
-  const { captain, setCaptain } = React.useContext(CaptainDataContext)
-
+  const { setCaptain } = React.useContext(CaptainDataContext)
 
   const submitHandler = async (e) => {
     e.preventDefault()
+    setErrorMsg('')
     const captainData = {
       fullname: {
         firstname: firstName,
@@ -39,13 +39,17 @@ const CaptainSignup = () => {
       }
     }
 
-    const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/captains/register`, captainData)
+    try {
+      const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/captains/register`, captainData)
 
-    if (response.status === 201) {
-      const data = response.data
-      setCaptain(data.captain)
-      localStorage.setItem('token', data.token)
-      navigate('/captain-home')
+      if (response.status === 201) {
+        const data = response.data
+        setCaptain(data.captain)
+        localStorage.setItem('token', data.token)
+        navigate('/captain-home')
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Captain signup failed')
     }
 
     setEmail('')
@@ -56,16 +60,14 @@ const CaptainSignup = () => {
     setVehiclePlate('')
     setVehicleCapacity('')
     setVehicleType('')
-
   }
   return (
     <div className='py-5 px-5 h-screen flex flex-col justify-between'>
       <div>
         <img className='w-20 mb-3' src="https://www.svgrepo.com/show/505031/uber-driver.svg" alt="" />
 
-        <form onSubmit={(e) => {
-          submitHandler(e)
-        }}>
+        <form onSubmit={submitHandler}>
+          {errorMsg && <p className="text-red-500 text-sm mb-4 bg-red-50 p-3 rounded-lg">{errorMsg}</p>}
 
           <h3 className='text-lg w-full  font-medium mb-2'>What's our Captain's name</h3>
           <div className='flex gap-4 mb-7'>

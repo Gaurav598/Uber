@@ -10,19 +10,15 @@ const UserSignup = () => {
   const [ password, setPassword ] = useState('')
   const [ firstName, setFirstName ] = useState('')
   const [ lastName, setLastName ] = useState('')
-  const [ userData, setUserData ] = useState({})
+  const [ errorMsg, setErrorMsg ] = useState('')
 
   const navigate = useNavigate()
 
-
-
-  const { user, setUser } = useContext(UserDataContext)
-
-
-
+  const { setUser } = useContext(UserDataContext)
 
   const submitHandler = async (e) => {
     e.preventDefault()
+    setErrorMsg('')
     const newUser = {
       fullname: {
         firstname: firstName,
@@ -32,31 +28,32 @@ const UserSignup = () => {
       password: password
     }
 
-    const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/users/register`, newUser)
+    try {
+      const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/users/register`, newUser)
 
-    if (response.status === 201) {
-      const data = response.data
-      setUser(data.user)
-      localStorage.setItem('token', data.token)
-      navigate('/home')
+      if (response.status === 201) {
+        const data = response.data
+        setUser(data.user)
+        localStorage.setItem('token', data.token)
+        navigate('/home')
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Signup failed')
     }
-
 
     setEmail('')
     setFirstName('')
     setLastName('')
     setPassword('')
-
   }
   return (
     <div>
       <div className='p-7 h-screen flex flex-col justify-between'>
         <div>
-          <img className='w-16 mb-10' src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYQy-OIkA6In0fTvVwZADPmFFibjmszu2A0g&s" alt="" />
+          <img className='w-16 mb-10' src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Uber_logo_2018.png" alt="Uber Logo" />
 
-          <form onSubmit={(e) => {
-            submitHandler(e)
-          }}>
+          <form onSubmit={submitHandler}>
+            {errorMsg && <p className="text-red-500 text-sm mb-4 bg-red-50 p-3 rounded-lg">{errorMsg}</p>}
 
             <h3 className='text-lg w-1/2  font-medium mb-2'>What's your name</h3>
             <div className='flex gap-4 mb-7'>
