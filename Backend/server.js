@@ -1,3 +1,7 @@
+const buffer = require('buffer');
+if (!buffer.SlowBuffer) {
+    buffer.SlowBuffer = buffer.Buffer;
+}
 const http = require('http');
 const app = require('./app');
 const { initializeSocket } = require('./socket');
